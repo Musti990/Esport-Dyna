@@ -145,15 +145,15 @@ exports.handler = async () => {
   });
 
   // ---- Esports Dynastie: nur Statistik, Aufstellung/Kader und Events (1 Team) ----
-  const KEEP = ['event', 'kader', 'session', 'sessionend', 'aufstellung', 'panel'];
+  const KEEP = ['event', 'kader', 'session', 'sessionend', 'aufstellung', 'panel', 'transfers'];
   const TEAM = { name: 'Esports Dynastie', value: '1' };
   for (let k = commands.length - 1; k >= 0; k--) if (!KEEP.includes(commands[k].name)) commands.splice(k, 1);
   for (const c of commands) for (const o of c.options || []) {
     if (o.name === 'team') o.choices = [TEAM];
     if (o.name === 'mannschaft') o.choices = [{ name: 'Esports Dynastie', value: process.env.TEAM_ROLE || 'Dynastie Spieler' }];
-    if (c.name === 'panel' && o.name === 'typ') o.choices = o.choices.filter((x) => ['session', 'aufstellung', 'event'].includes(x.value));
+    if (c.name === 'panel' && o.name === 'typ') o.choices = o.choices.filter((x) => ['session', 'aufstellung', 'event', 'transfers'].includes(x.value));
   }
-  const panelCmd = commands.find((c) => c.name === 'panel'); if (panelCmd) panelCmd.description = 'Postet ein Bedien-Panel (Session, Aufstellung, Event) – nur Admins';
+  const panelCmd = commands.find((c) => c.name === 'panel'); if (panelCmd) panelCmd.description = 'Postet ein Bedien-Panel (Session, Aufstellung, Event, Transfers) – nur Admins';
 
   const url = guildId
     ? `https://discord.com/api/v10/applications/${appId}/guilds/${guildId}/commands`

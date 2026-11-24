@@ -1441,7 +1441,7 @@ function transferPanel() {
     embeds: [{
       color: 0xa855f7,
       title: '🔁 TRANSFERS',
-      description: '**✅ Neuzugang** → postet in **✅-Transfers**\n**❌ Abgang** → postet in **❌-Abgänge**\n…und jeweils auch in **📢-ProClubs-News**.\n\nSpieler auswählen, Position & Verein eintragen – fertig ist die Grafik mit Logo und Namen.',
+      description: '**✅ Neuzugang** → postet in **Transfers** (mit Markierung)\n**❌ Abgang** → postet in **Abgänge**\n…und jeweils auch in **News** (ohne Markierung).\n\nSpieler auswählen, Position & Verein eintragen – fertig ist die Grafik im Dynastie-Look.',
       thumbnail: { url: `${process.env.URL}/brand-logo.png` },
       footer: { text: 'Nur Admins' },
     }],
@@ -1545,7 +1545,6 @@ async function handlePanelAction(interaction) {
     return ephemeral('**🕵️ Spieler-Umfrage** – welche Aufstellung soll ich als Liste nehmen? (Namen kannst du danach noch ändern)', {
       components: [{ type: 1, components: [{ type: 3, custom_id: 'bdp:pu_team', placeholder: 'Aufstellung wählen…', options: [
         { label: `Letzte Aufstellung · ${KADER_TEAMS['1'].label}`, value: '1', emoji: { name: '🐉' } },
-        { label: `Letzte Aufstellung · ${KADER_TEAMS['2'].label}`, value: '2', emoji: { name: '🌙' } },
         { label: 'Namen selbst eintragen', value: '-', emoji: { name: '✍️' } },
       ] }] }],
     });

@@ -11,49 +11,51 @@ const WORKER_URL = () => `${process.env.URL}/.netlify/functions/transfer-worker`
 
 function assetDir() {
   const c = [path.resolve(process.cwd(), 'netlify/cup-assets'), path.resolve(__dirname, '../../cup-assets'), path.resolve(__dirname, '../cup-assets'), '/var/task/netlify/cup-assets'];
-  return c.find((d) => fs.existsSync(path.join(d, 'bd-logo-hd.png'))) || c[0];
+  return c.find((d) => fs.existsSync(path.join(d, 'fonts/BebasNeue-Regular.ttf'))) || c[0];
+}
+function brandLogoPath() {
+  const c = [path.resolve(process.cwd(), 'netlify/brand/brand-logo.png'), path.resolve(__dirname, '../../brand/brand-logo.png'), path.resolve(__dirname, '../brand/brand-logo.png'), '/var/task/netlify/brand/brand-logo.png'];
+  return c.find((f) => fs.existsSync(f)) || c[0];
 }
 
 let fontsReady = false;
+// Esports-Dynastie-Look: Lila/Silber, Wappen links, „by MustiBasha“ unten rechts
 async function transferImage({ kind, name, position, number, club }) {
   const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
-  const dir = assetDir();
-  if (!fontsReady) {
-    GlobalFonts.registerFromPath(path.join(dir, 'fonts/BebasNeue-Regular.ttf'), 'Bebas Neue');
-    GlobalFonts.registerFromPath(path.join(dir, 'fonts/Montserrat.ttf'), 'Montserrat');
-    fontsReady = true;
-  }
+  if (!fontsReady) { const A = path.join(assetDir(), 'fonts'); GlobalFonts.registerFromPath(path.join(A, 'BebasNeue-Regular.ttf'), 'Bebas Neue'); GlobalFonts.registerFromPath(path.join(A, 'Montserrat.ttf'), 'Montserrat'); fontsReady = true; }
   const W = 1200, H = 675, c = createCanvas(W, H), x = c.getContext('2d');
   const isIn = kind === 'in';
-  const acc = isIn ? '#2f7bff' : '#e5484d', gold = '#f2c14e';
-  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#040a1f'); bg.addColorStop(0.55, '#0b1a4a'); bg.addColorStop(1, '#040a1f');
+  const PURPLE = '#a855f7', VIOLET = '#7c3aed', SILVER = '#d7dbe3', acc = isIn ? PURPLE : '#e5484d';
+  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#07040d'); bg.addColorStop(0.55, '#1a0d2e'); bg.addColorStop(1, '#07040d');
   x.fillStyle = bg; x.fillRect(0, 0, W, H);
-  const glow = x.createRadialGradient(330, 340, 20, 330, 340, 420); glow.addColorStop(0, isIn ? 'rgba(47,123,255,.55)' : 'rgba(229,72,77,.45)'); glow.addColorStop(1, 'rgba(4,10,31,0)');
+  const glow = x.createRadialGradient(320, 340, 20, 320, 340, 430); glow.addColorStop(0, isIn ? 'rgba(168,85,247,.55)' : 'rgba(229,72,77,.42)'); glow.addColorStop(1, 'rgba(7,4,13,0)');
   x.fillStyle = glow; x.fillRect(0, 0, W, H);
-  x.save(); x.translate(W - 220, -60); x.rotate(0.55);
-  [[acc, 0.28], ['#dbe4f0', 0.18], [gold, 0.22]].forEach(([col, a], k) => { x.globalAlpha = a; x.fillStyle = col; x.fillRect(k * 46, 0, 46, 1100); });
+  // schräge Streifen Lila/Silber
+  x.save(); x.translate(W - 230, -60); x.rotate(0.55);
+  [[acc, 0.3], [SILVER, 0.2], [VIOLET, 0.28]].forEach(([col, a], k) => { x.globalAlpha = a; x.fillStyle = col; x.fillRect(k * 46, 0, 46, 1100); });
   x.restore(); x.globalAlpha = 1;
-  for (let i = 0; i < 70; i++) { x.globalAlpha = 0.25 + (i % 5) / 10; x.fillStyle = i % 3 ? '#fff' : gold; x.beginPath(); x.arc((i * 173) % W, (i * 97) % H, 1 + (i % 3), 0, 7); x.fill(); }
+  // Sterne
+  for (let i = 0; i < 80; i++) { x.globalAlpha = 0.2 + (i % 5) / 10; x.fillStyle = i % 3 ? '#fff' : '#d8b4fe'; x.beginPath(); x.arc((i * 173) % W, (i * 97) % H, 1 + (i % 3) * 0.8, 0, 7); x.fill(); }
   x.globalAlpha = 1;
-  const logo = await loadImage(path.join(dir, 'bd-logo-hd.png'));
-  const lh = 470, lw = lh * logo.width / logo.height;
-  x.shadowColor = acc; x.shadowBlur = 60; x.drawImage(logo, 330 - lw / 2, 340 - lh / 2, lw, lh); x.shadowBlur = 0;
-  const X = 640;
-  x.textBaseline = 'top';
-  x.font = '700 26px Montserrat'; x.fillStyle = gold; x.fillText(isIn ? 'OFFIZIELL · ESPORTS DYNASTIE' : 'ESPORTS DYNASTIE · ABSCHIED', X, 92);
-  const tg = x.createLinearGradient(0, 130, 0, 260); tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.6, '#cfd8e6'); tg.addColorStop(1, '#8a97ad');
-  x.font = "150px 'Bebas Neue'"; x.fillStyle = tg; x.shadowColor = acc; x.shadowBlur = 24;
+  const logo = await loadImage(brandLogoPath());
+  const lh = 440, lw = lh * logo.width / logo.height;
+  x.shadowColor = acc; x.shadowBlur = 70; x.drawImage(logo, 320 - lw / 2, 340 - lh / 2, lw, lh); x.shadowBlur = 0;
+  const X = 640; x.textBaseline = 'top';
+  x.font = '700 26px Montserrat'; x.fillStyle = SILVER; x.fillText(isIn ? 'OFFIZIELL · ESPORTS DYNASTIE' : 'ESPORTS DYNASTIE · ABSCHIED', X, 92);
+  const tg = x.createLinearGradient(0, 130, 0, 260); tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.55, '#e9d5ff'); tg.addColorStop(1, isIn ? '#a855f7' : '#f19a9c');
+  x.font = "150px 'Bebas Neue'"; x.fillStyle = tg; x.shadowColor = acc; x.shadowBlur = 26;
   x.fillText(isIn ? 'NEUZUGANG' : 'ABGANG', X - 4, 125); x.shadowBlur = 0;
-  x.fillStyle = acc; x.fillRect(X, 285, 120, 7); x.fillStyle = '#dbe4f0'; x.fillRect(X + 120, 285, 120, 7); x.fillStyle = gold; x.fillRect(X + 240, 285, 120, 7);
+  x.fillStyle = acc; x.fillRect(X, 285, 120, 7); x.fillStyle = SILVER; x.fillRect(X + 120, 285, 120, 7); x.fillStyle = VIOLET; x.fillRect(X + 240, 285, 120, 7);
   const N = String(name).toUpperCase();
   let fsz = 104; x.font = `${fsz}px 'Bebas Neue'`; while (x.measureText(N).width > W - X - 40 && fsz > 44) { fsz -= 4; x.font = `${fsz}px 'Bebas Neue'`; }
   x.fillStyle = '#ffffff'; x.fillText(N, X, 315);
   let y = 315 + fsz + 16;
-  const chip = (label, val) => { x.font = '700 22px Montserrat'; const lab = label + '  '; let v = String(val); while (x.measureText(lab + v).width > W - X - 70 && v.length > 4) v = v.slice(0, -2) + '…'; const w = x.measureText(lab + v).width + 36; x.fillStyle = 'rgba(10,20,55,.85)'; x.strokeStyle = acc; x.lineWidth = 2; x.beginPath(); x.roundRect(X, y, w, 48, 12); x.fill(); x.stroke(); x.fillStyle = gold; x.fillText(label, X + 18, y + 13); x.fillStyle = '#fff'; x.fillText(v, X + 18 + x.measureText(lab).width, y + 13); y += 62; };
+  const chip = (label, val) => { x.font = '700 22px Montserrat'; const lab = label + '  '; const v = String(val); const w = x.measureText(lab + v).width + 36; x.fillStyle = 'rgba(30,14,52,.88)'; x.strokeStyle = acc; x.lineWidth = 2; x.beginPath(); x.roundRect(X, y, w, 48, 12); x.fill(); x.stroke(); x.fillStyle = '#d8b4fe'; x.fillText(label, X + 18, y + 13); x.fillStyle = '#fff'; x.fillText(v, X + 18 + x.measureText(lab).width, y + 13); y += 62; };
   if (position || number) chip(position ? 'POSITION' : 'NUMMER', [position, number ? `#${number}` : ''].filter(Boolean).join('  ·  '));
   if (club) chip(isIn ? 'VON' : 'ZIEL', club);
-  x.fillStyle = acc; x.fillRect(0, H - 8, W / 3, 8); x.fillStyle = '#dbe4f0'; x.fillRect(W / 3, H - 8, W / 3, 8); x.fillStyle = gold; x.fillRect((2 * W) / 3, H - 8, W / 3, 8);
-  x.font = '600 20px Montserrat'; x.fillStyle = '#9fb0d0'; x.fillText(isIn ? 'WILLKOMMEN BEI DEN DRACHEN!' : 'DANKE FÜR ALLES – ALLES GUTE!', X, H - 60);
+  x.fillStyle = acc; x.fillRect(0, H - 8, W / 3, 8); x.fillStyle = SILVER; x.fillRect(W / 3, H - 8, W / 3, 8); x.fillStyle = VIOLET; x.fillRect((2 * W) / 3, H - 8, W / 3, 8);
+  x.font = '600 20px Montserrat'; x.fillStyle = '#c4b5fd'; x.fillText(isIn ? 'WILLKOMMEN IN DER DYNASTIE!' : 'DANKE FÜR ALLES – ALLES GUTE!', X, H - 60);
+  x.textAlign = 'right'; x.font = 'italic 600 16px Montserrat'; x.fillStyle = 'rgba(215,219,227,.75)'; x.fillText('by MustiBasha', W - 24, H - 36);
   return c.toBuffer('image/png');
 }
 
@@ -62,7 +64,7 @@ function findChannels(channels) {
   return {
     in: pick(process.env.TRANSFER_IN_CHANNEL_ID, ['transfers', 'transfer', 'zugänge', 'zugaenge']),
     out: pick(process.env.TRANSFER_OUT_CHANNEL_ID, ['abgänge', 'abgaenge', 'abgang']),
-    news: pick(process.env.NEWS_CHANNEL_ID, ['proclubsnews', 'news']),
+    news: pick(process.env.NEWS_CHANNEL_ID, ['proclubsnews', 'news', 'ankuendigung', 'ankündigung']),
   };
 }
 
@@ -71,22 +73,20 @@ function message(t, fileName) {
   const who = t.userId ? `<@${t.userId}>` : `**${t.name}**`;
   let title, lines;
   if (isIn) {
-    // Variante 1: „Here we go!“
-    title = '🚨🐉 HERE WE GO!';
+    title = '🚨👑 HERE WE GO!';
     const info = [t.club ? `Kommt von **${t.club}**` : '', t.position ? `Position: **${t.position}**` : ''].filter(Boolean).join(' · ');
     lines = [
       `**${t.name}** ➜ **Esports Dynastie** – deal done! ✅`,
       ...(info ? [info] : []),
-      `Unterschrift ist trocken, Medizincheck bestanden, ${t.number ? `Trikot mit der **#${t.number}**` : 'Trikot'} liegt bereit. 🔵🟡`,
+      `Unterschrift ist trocken, Medizincheck bestanden, ${t.number ? `Trikot mit der **#${t.number}**` : 'Trikot'} liegt bereit. 💜`,
       '',
-      `Willkommen in der Drachenhöhle, ${who}! 🔥`,
+      `Willkommen in der Dynastie, ${who}! 👑`,
     ];
   } else {
-    // Variante 2: „Abschied mit Stil“
     title = `👋 ES WAR UNS EINE EHRE, ${String(t.name).toUpperCase()}!`;
     lines = [
-      t.club ? `Nach starker Zeit bei den BlueDragons geht es für dich weiter zu **${t.club}**.` : 'Nach starker Zeit bei den BlueDragons trennen sich unsere Wege.',
-      'Alles Gute auf deinem Weg – **einmal Drache, immer Drache.** 🐉💙',
+      t.club ? `Nach starker Zeit in der Dynastie geht es für dich weiter zu **${t.club}**.` : 'Nach starker Zeit in der Dynastie trennen sich unsere Wege.',
+      'Alles Gute auf deinem Weg – **einmal Dynastie, immer Dynastie.** 👑💜',
     ];
   }
   if (t.info) lines.push('', `📝 ${t.info}`);
